@@ -18,7 +18,8 @@ class SolicitudDescargaCertificadoMail extends Mailable
     public function __construct(
         public string $nombreCertificado,
         public string|int $idCertificado,
-        public array $datos
+        public array $datos,
+        public ?string $logoUrl = null
     ) {}
 
     /**
@@ -35,6 +36,7 @@ class SolicitudDescargaCertificadoMail extends Mailable
                 'nombreCertificado' => $this->nombreCertificado,
                 'idCertificado'     => $this->idCertificado,
                 'datos'             => $this->datos,
+                'logoUrl'           => $this->logoUrl,
             ]);
     }
 }

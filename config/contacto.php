@@ -26,7 +26,7 @@ return [
         // "Mantenimiento" en CONTACTO_MANTENIMIENTO; mientras tanto queda null
         // y el formulario mostrará un error amigable en vez de fallar en
         // silencio o inventar un destinatario.
-        'mantenimiento' => env('CONTACTO_MANTENIMIENTO', null),
+        'mantenimiento' => env('CONTACTO_MANTENIMIENTO', 'mantenimiento@mrlucky.com.mx'),
 
         'mercadotecnia' => env('CONTACTO_MERCADOTECNIA', 'mercadotecnia@mrlucky.com.mx,adrian.ortega@mrlucky.com.mx'),
 

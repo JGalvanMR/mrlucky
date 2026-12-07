@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class CertificacionController extends Controller
 {
@@ -81,7 +84,17 @@ class CertificacionController extends Controller
     public function enviarSolicitudDescarga(SolicitudDescargaCertificadoRequest $request, Certificacion $certificacion)
     {
         abort_unless($certificacion->visible_publico, 403);
+        if ($request->filled('website')) {
 
+            Log::warning('Intento de spam detectado mediante Honeypot.', [
+                'ip' => $request->ip(),
+                'url' => $request->fullUrl(),
+            ]);
+
+            abort(422);
+        }
+
+        $this->validarTurnstile($request);
         $datos = $request->validated();
         unset($datos['website']); // honeypot, no se persiste
 
@@ -109,7 +122,7 @@ class CertificacionController extends Controller
 
             $nombreCertificado = $certificacion->rancho->nombre . ' - ' . $certificacion->tipoCertificacion->nombre;
 
-            Mail::to($destinatarios)->send(new SolicitudDescargaCertificadoMail($nombreCertificado, $certificacion->id, $datos));
+            Mail::to($destinatarios)->send(new SolicitudDescargaCertificadoMail($nombreCertificado, $certificacion->id, $datos, $this->logoCertificado($certificacion->tipoCertificacion->logo_url ?? null)));
         } catch (\Throwable $e) {
             $registro->update([
                 'estado_envio' => 'error',
@@ -183,7 +196,16 @@ class CertificacionController extends Controller
     {
         $catalogo = config('certificaciones.catalogo_general', []);
         abort_unless(isset($catalogo[$slug]), 404);
+        if ($request->filled('website')) {
 
+            Log::warning('Intento de spam detectado mediante Honeypot.', [
+                'ip' => $request->ip(),
+                'url' => $request->fullUrl(),
+            ]);
+
+            abort(422);
+        }
+        $this->validarTurnstile($request);
         $nombreCertificado = $catalogo[$slug]['nombre'];
         $datos = $request->validated();
         unset($datos['website']);
@@ -195,7 +217,7 @@ class CertificacionController extends Controller
                 throw new \RuntimeException('No hay destinatarios configurados en CERTIFICATE_REQUEST_RECIPIENTS.');
             }
 
-            Mail::to($destinatarios)->send(new SolicitudDescargaCertificadoMail($nombreCertificado, $slug, $datos));
+            Mail::to($destinatarios)->send(new SolicitudDescargaCertificadoMail($nombreCertificado, $slug, $datos, $this->logoCertificado(null, $slug)));
         } catch (\Throwable $e) {
             Log::error('Error al enviar solicitud de descarga de certificado general', [
                 'slug' => $slug,
@@ -206,6 +228,66 @@ class CertificacionController extends Controller
         }
 
         return back()->with('certificado_solicitud_enviada', true);
+    }
+
+    /**
+     * URL absoluta (https) del logotipo del certificado para el correo.
+     */
+    private function logoCertificado(?string $urlTipo = null, ?string $slug = null): ?string
+    {
+        $base = rtrim(str_replace('http://', 'https://', config('app.url')), '/');
+
+        if ($slug) {
+            $archivo = config('certificaciones.logos_general.' . $slug);
+            return $archivo ? $base . '/site/img/certificaciones/' . rawurlencode($archivo) : null;
+        }
+
+        if ($urlTipo) {
+            return str_replace('http://', 'https://', $urlTipo);
+        }
+
+        return $base . '/site/img/certificaciones/' . rawurlencode('primusgfs.jpg');
+    }
+
+    private function validarTurnstile(SolicitudDescargaCertificadoRequest $request): void
+    {
+        $token = $request->input('cf-turnstile-response');
+
+        if (empty($token)) {
+
+            throw ValidationException::withMessages([
+                'turnstile' => App::currentLocale() == 'es'
+                    ? 'Complete la verificación de seguridad.'
+                    : 'Please complete the security verification.',
+            ]);
+        }
+
+        $respuesta = Http::asForm()->post(
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+            [
+                'secret'   => config('services.turnstile.secret_key'),
+                'response' => $token,
+                'remoteip' => $request->ip(),
+                'idempotency_key' => (string) Str::uuid(),
+            ]
+        );
+
+        if (
+            !$respuesta->successful() ||
+            !$respuesta->json('success')
+        ) {
+
+            Log::warning('Turnstile rechazó una solicitud.', [
+                'ip' => $request->ip(),
+                'errores' => $respuesta->json('error-codes'),
+            ]);
+
+            throw ValidationException::withMessages([
+                'turnstile' => App::currentLocale() == 'es'
+                    ? 'No fue posible validar la verificación de seguridad. Intente nuevamente.'
+                    : 'The security verification could not be completed. Please try again.',
+            ]);
+        }
     }
 
     /**

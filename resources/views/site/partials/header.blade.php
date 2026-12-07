@@ -34,7 +34,7 @@
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                         <li>
                             <a class="dropdown-item" href="{{ route( App::currentLocale() . '.compromiso') }}">{!! trans('web.menu_compromiso_text') !!}</a>
-                            <a class="dropdown-item" href="{{ route(app()->getLocale() . '.certificaciones') }}">{{ trans('web.menu_certificaciones_text') }}</a>
+                            <a class="dropdown-item" href="{{ route( App::currentLocale() . '.certificaciones') }}">{!! trans('web.menu_certificaciones_text') !!}</a>
                         </li>
                     </div>
                 </div>
@@ -67,11 +67,11 @@
             @if(App::currentLocale() == 'en')
             <a class="dropdown-item" href="http://gab.mrlucky.com.mx/ventasnew/" target="_blank">{!! trans('web.pedidos') !!}</a>
             <a class="dropdown-item" href="http://gab.mrlucky.com.mx/english/trazabilidad/index.html" target="_blank">{!! trans('web.trazabilidad') !!}</a>
-            <a class="dropdown-item" href="http://gab.mrlucky.com.mx/english/productos.php" target="_blank">{!! trans('web.cosecha_dia') !!}</a>
+            <a class="dropdown-item" href="{{ route('en.cosecha') }}">{!! trans('web.cosecha_dia') !!}</a>
             @else
             <a class="dropdown-item" href="http://gab.mrlucky.com.mx/ventasnew/" target="_blank">{!! trans('web.pedidos') !!}</a>
             <a class="dropdown-item" href="http://gab.mrlucky.com.mx/trazabilidad/index.html" target="_blank">{!! trans('web.trazabilidad') !!}</a>
-            <a class="dropdown-item" href="http://gab.mrlucky.com.mx/productos.php" target="_blank">{!! trans('web.cosecha_dia') !!}</a>
+            <a class="dropdown-item" href="{{ route('es.cosecha') }}">{!! trans('web.cosecha_dia') !!}</a>
             @endif
         </div>
     </div>
@@ -117,11 +117,11 @@
             @if(App::currentLocale() == 'en')
             <li><a class="menu__item" href="http://mrlucky.com.mx/ventasnew/" target="_blank">{!! trans('web.pedidos') !!}</a></li>
             <li><a class="menu__item" href="http://gab.mrlucky.com.mx/english/trazabilidad/index.html" target="_blank">{!! trans('web.trazabilidad') !!}</a></li>
-            <li><a class="menu__item" href="http://gab.mrlucky.com.mx/english/productos.php" target="_blank">{!! trans('web.cosecha_dia') !!}</a></li>
+            <li><a class="menu__item" href="{{ route('en.cosecha') }}">{!! trans('web.cosecha_dia') !!}</a></li>
             @else
             <li><a class="menu__item" href="http://mrlucky.com.mx/ventasnew/" target="_blank">{!! trans('web.pedidos') !!}</a></li>
             <li><a class="menu__item" href="http://gab.mrlucky.com.mx/trazabilidad/index.html" target="_blank">{!! trans('web.trazabilidad') !!}</a></li>
-            <li><a class="menu__item" href="http://gab.mrlucky.com.mx/productos.php" target="_blank">{!! trans('web.cosecha_dia') !!}</a></li>
+            <li><a class="menu__item" href="{{ route('es.cosecha') }}">{!! trans('web.cosecha_dia') !!}</a></li>
             @endif
         </ul>
 

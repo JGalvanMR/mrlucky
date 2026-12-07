@@ -30,4 +30,17 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'graph' => [
+        'tenant_id'     => env('MS_GRAPH_TENANT_ID'),
+        'client_id'     => env('MS_GRAPH_CLIENT_ID'),
+        'client_secret' => env('MS_GRAPH_CLIENT_SECRET'),
+        // Buzón desde el que se envía (debe existir en Microsoft 365)
+        'sender'        => env('MS_GRAPH_SENDER') ?: env('MAIL_FROM_ADDRESS'),
+    ],
+
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];

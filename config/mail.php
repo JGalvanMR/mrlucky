@@ -37,6 +37,10 @@ return [
             ],
         ],
 
+        'graph' => [
+            'transport' => 'graph',
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

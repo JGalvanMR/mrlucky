@@ -22,6 +22,7 @@ use App\Http\Controllers\IngredienteController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\RanchoController;
 use App\Http\Controllers\CertificacionController;
+use App\Http\Controllers\CosechaController;
 
 // Rutas Web
 Route::get('/', [SiteController::class, 'index'])->name('es.inicio');
@@ -71,6 +72,7 @@ Route::get('/en/certifications', [SiteController::class, 'certificaciones'])->na
 Route::get('/certificaciones/ver/{certificacion}', [CertificacionController::class, 'ver'])->name('certificaciones.ver');
 Route::get('/en/certifications/view/{certificacion}', [CertificacionController::class, 'ver'])->name('en.certificaciones.ver');
 
+
 Route::get('/certificaciones/solicitar-descarga-general/{slug}', [CertificacionController::class, 'solicitarDescargaGeneral'])
     ->name('certificaciones.solicitar_descarga_general');
 
@@ -79,6 +81,7 @@ Route::post('/certificaciones/solicitar-descarga-general/{slug}/enviar', [Certif
 
 Route::get('/certificaciones', [SiteController::class, 'certificaciones'])->name('es.certificaciones');
 Route::get('/en/certifications', [SiteController::class, 'certificaciones'])->name('en.certificaciones');
+
 
 // Solicitud de descarga: el usuario ya NO puede descargar el PDF directamente.
 // Debe llenar un formulario; la solicitud se envía por correo al área
@@ -107,6 +110,18 @@ Route::post('/certificaciones/solicitar-descarga-general/{slug}', [Certificacion
 Route::post('/en/certifications/request-download-general/{slug}', [CertificacionController::class, 'enviarSolicitudDescargaGeneral'])
     ->middleware('throttle:5,1')
     ->name('en.certificaciones.solicitar_descarga_general.enviar');
+
+// Cosecha del día: vista pública
+Route::get('/cosecha-del-dia', [CosechaController::class, 'index'])->name('es.cosecha');
+Route::get('/en/harvest-of-the-day', [CosechaController::class, 'index'])->name('en.cosecha');
+
+// Cosecha del día: captura SOLO por enlace secreto (HARVEST_CAPTURE_TOKEN)
+Route::prefix('captura-cosecha/{token}')->middleware('throttle:60,1')->group(function () {
+    Route::get('/', [CosechaController::class, 'captura'])->name('cosecha.captura');
+    Route::post('/', [CosechaController::class, 'guardar'])->name('cosecha.guardar');
+    Route::delete('/{registro}', [CosechaController::class, 'eliminar'])->name('cosecha.eliminar');
+    Route::put('/{registro}', [CosechaController::class, 'actualizar'])->name('cosecha.actualizar');
+});
 
 // Productos
 Route::get('/productos', [SiteController::class, 'productos'])->name('es.productos');

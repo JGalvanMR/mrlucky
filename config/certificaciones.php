@@ -49,6 +49,18 @@ return [
     | certificaciones-generales/) y ahora se sirven únicamente a través de
     | CertificacionController@verGeneral (visor inline, sin descarga directa).
     */
+    // Logotipo de cada certificado general (public/site/img/certificaciones/) usado en el correo de solicitud.
+    'logos_general' => [
+        'ccof' => '01.jpg',
+        'usda-organic' => '02.jpg',
+        'kosher' => '03.jpg',
+        'sqf' => '04.jpg',
+        'smeta' => '05.jpg',
+        'ftusa' => '06.jpg',
+        'c-tpat' => '07.jpg',
+        'global-gap' => '08.png',
+    ],
+
     'catalogo_general' => [
         'ccof' => [
             'nombre' => 'CCOF Organic',
@@ -73,6 +85,14 @@ return [
         'smeta' => [
             'nombre' => 'SMETA',
             'archivo' => 'certificaciones-generales/smeta.pdf',
+        ],
+        'global-gap' => [
+            'nombre' => 'GLOBAL G.A.P.',
+            'archivo' => 'certificaciones-generales/FS-GG_CRT_IFA_V6_Aguilares_043026_UPD.pdf',
+        ],
+        'usda-organic' => [
+            'nombre' => 'USDA Organic',
+            'archivo' => 'certificaciones-generales/usda-organic.pdf',
         ],
     ],
 
