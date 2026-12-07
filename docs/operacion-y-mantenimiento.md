@@ -28,25 +28,38 @@ El código fuente está en GitHub (repositorio público). `main` coincide con pr
 
 Antes de cada cambio se guardan copias en carpetas `/root/bak-*` del servidor, y la configuración de PHP-FPM como `/etc/php-fpm.d/nuevo.conf.bak-AAAAMMDD`. Para revertir un archivo, copiarlo de vuelta, ajustar propietario y limpiar cachés.
 
-## Matomo: error 503 en el panel (resuelto)
+## Matomo
+
+### Error 503 en el panel (resuelto)
 
 **Síntoma:** `/matomo/index.php` respondía 503 mientras el seguimiento (`matomo.php`) seguía funcionando.
 
-**Causa:** los procesos de PHP-FPM vivían hasta ~12 días y terminaban con `SIGSEGV` dentro de `opcache.so` (memoria compartida de OPcache degradada). En el log de Apache aparecía `Connection reset by peer` / `Failed to read FastCGI header`, y en `dmesg` el `segfault ... in opcache.so`.
+**Causa:** en el pool `nuevo` estaba activo `php_value[opcache.file_cache]` junto con la memoria compartida de OPcache. Los procesos de PHP-FPM terminaban con `SIGSEGV` dentro de `opcache.so`. En el log de Apache aparecía `Connection reset by peer` / `Failed to read FastCGI header`, y en el log de PHP-FPM `exited on signal 11`. Fallaban ~22 de cada 30 peticiones al panel; el sitio Laravel no se veía afectado.
 
-**Solución aplicada:** en `/etc/php-fpm.d/nuevo.conf` se fijó `pm.max_requests = 500` (los procesos se reciclan solos) y se hizo `systemctl reload php-fpm`.
+**Solución aplicada:** se comentó la línea `php_value[opcache.file_cache]` en `/etc/php-fpm.d/nuevo.conf` y se hizo `systemctl reload php-fpm`. Después: 0 fallos en 40 peticiones. También se fijó `pm.max_requests = 500` como medida de higiene (por sí solo no resolvía el 503).
 
 **Si reaparece:**
-1. `systemctl reload php-fpm` (recarga sin cortar peticiones; limpia OPcache).
-2. Revisar `/var/log/php-fpm/error.log` por `exited on signal 11` y `dmesg | grep segfault`.
-3. Si persiste, bajar `pm.max_requests` o desactivar el JIT/OPcache en el pool para aislar el fallo.
+1. `systemctl reload php-fpm` (limpia OPcache sin cortar peticiones).
+2. Buscar `signal 11` en `/var/log/php-fpm/error.log` y `segfault ... opcache.so` en `dmesg`.
+3. Confirmar que `opcache.file_cache` sigue desactivado en el pool.
 
-**Aviso menor conocido:** en `error_log` aparece `Error in Matomo (tracker): Invalid idSite: '0'` en visitas desde `www.mrlucky.com.mx`. No afecta al sitio.
+### Correo de Matomo (restablecer contraseña, reportes)
+
+Matomo envía con la función `mail()` de PHP y el servidor no tiene `sendmail` ni `postfix`. Se instaló un puente: el script `/home/nuevo/bin/graph-sendmail.php` recibe el mensaje y lo envía por Microsoft Graph desde `MAIL_FROM_ADDRESS`, con las variables `MS_GRAPH_*` del `.env` del sitio. Se activa en el pool con `php_admin_value[sendmail_path] = /usr/bin/php /home/nuevo/bin/graph-sendmail.php`. Bitácora: `/home/nuevo/logs/graph-sendmail.log` (`OK enviado` / `ERROR ...`). El script vive solo en el servidor (no está en el repositorio).
+
+### Archivado de reportes
+
+La tarea `core:archive` corre desde el crontab del usuario `nuevo` (no de root), para que los archivos de `matomo/tmp` no queden con propietario root y bloqueen al panel.
+
+### Aviso menor conocido
+
+En `error_log` aparece `Error in Matomo (tracker): Invalid idSite: '0'` en visitas desde `www.mrlucky.com.mx`. No afecta al sitio.
 
 ## Solución de problemas
 
 | Problema | Dónde mirar / qué hacer |
 | --- | --- |
+| Matomo no envía correos | `/home/nuevo/logs/graph-sendmail.log`; ver sección Matomo |
 | Los correos no salen | `storage/logs/laravel.log` (buscar `Graph`); ver [correo-microsoft-graph.md](correo-microsoft-graph.md). Causas típicas: secreto caducado, buzón remitente inexistente |
 | "Solicitar descarga" da 404 | El `slug` no está en `catalogo_general` ([certificados-solicitud-descarga.md](certificados-solicitud-descarga.md)) |
 | El correo no muestra el logo del certificado | El archivo no está en `public/site/img/certificaciones/` del servidor |
