@@ -1,13 +1,13 @@
 <?php return array (
   'chinleung/laravel-locales' => 
   array (
-    'aliases' => 
-    array (
-      'LaravelLocales' => 'ChinLeung\\LaravelLocales\\LaravelLocalesFacade',
-    ),
     'providers' => 
     array (
       0 => 'ChinLeung\\LaravelLocales\\LaravelLocalesServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'LaravelLocales' => 'ChinLeung\\LaravelLocales\\LaravelLocalesFacade',
     ),
   ),
   'chinleung/laravel-multilingual-routes' => 
@@ -37,24 +37,24 @@
   ),
   'geo-sot/laravel-env-editor' => 
   array (
-    'aliases' => 
-    array (
-      'EnvEditor' => 'GeoSot\\EnvEditor\\Facades\\EnvEditor',
-    ),
     'providers' => 
     array (
       0 => 'GeoSot\\EnvEditor\\ServiceProvider',
     ),
+    'aliases' => 
+    array (
+      'EnvEditor' => 'GeoSot\\EnvEditor\\Facades\\EnvEditor',
+    ),
   ),
   'intervention/image' => 
   array (
-    'aliases' => 
-    array (
-      'Image' => 'Intervention\\Image\\Facades\\Image',
-    ),
     'providers' => 
     array (
       0 => 'Intervention\\Image\\ImageServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'Image' => 'Intervention\\Image\\Facades\\Image',
     ),
   ),
   'laravel/sail' => 
@@ -144,13 +144,13 @@
   ),
   'vinkla/hashids' => 
   array (
-    'aliases' => 
-    array (
-      'Hashids' => 'Vinkla\\Hashids\\Facades\\Hashids',
-    ),
     'providers' => 
     array (
       0 => 'Vinkla\\Hashids\\HashidsServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'Hashids' => 'Vinkla\\Hashids\\Facades\\Hashids',
     ),
   ),
 );
