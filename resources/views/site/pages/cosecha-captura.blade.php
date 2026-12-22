@@ -145,3 +145,58 @@
     </div>
 </section>
 @endsection
+
+@section('customJS')
+<script>
+// Reduce las fotos en el teléfono antes de enviarlas: las originales juntas superan el límite del servidor.
+(function () {
+    var LADO_MAX = 1600, CALIDAD = 0.82;
+    var pendientes = 0;
+
+    function reducir(archivo) {
+        return new Promise(function (resolve) {
+            var url = URL.createObjectURL(archivo), img = new Image();
+            img.onload = function () {
+                var escala = Math.min(1, LADO_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+                var c = document.createElement('canvas');
+                c.width = Math.round(img.naturalWidth * escala);
+                c.height = Math.round(img.naturalHeight * escala);
+                var ctx = c.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                c.toBlob(function (blob) {
+                    if (!blob || blob.size >= archivo.size) { return resolve(archivo); }
+                    resolve(new File([blob], archivo.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+                }, 'image/jpeg', CALIDAD);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); resolve(archivo); };
+            img.src = url;
+        });
+    }
+
+    function botones(deshabilitar) {
+        document.querySelectorAll('.cap-form button[type=submit]').forEach(function (b) { b.disabled = deshabilitar; });
+    }
+
+    document.querySelectorAll('.cap-form input[type=file]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var archivo = input.files[0];
+            if (!archivo || !window.DataTransfer) { return; }
+            pendientes++;
+            botones(true);
+            reducir(archivo).then(function (nuevo) {
+                if (nuevo !== archivo && input.files[0] === archivo) {
+                    var dt = new DataTransfer();
+                    dt.items.add(nuevo);
+                    input.files = dt.files;
+                }
+            }).catch(function () {}).then(function () {
+                if (--pendientes === 0) { botones(false); }
+            });
+        });
+    });
+})();
+</script>
+@endsection
